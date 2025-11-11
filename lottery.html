@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>双11幸运抽奖</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 配置Tailwind自定义主题 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E63946', // 双11红色主色调
+            secondary: '#FFB703', // 金色辅助色
+            accent: '#FB8500', // 橙色强调色
+            dark: '#1D3557', // 深色文本
+          },
+          fontFamily: {
+            sans: ['PingFang SC', 'Helvetica Neue', 'Arial', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .text-shadow-lg {
+        text-shadow: 0 4px 8px rgba(0,0,0,0.25);
+      }
+      .animate-spin-slow {
+        animation: spin 3s linear infinite;
+      }
+      .animate-bounce-slow {
+        animation: bounce 2s infinite;
+      }
+      .animate-pulse-slow {
+        animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      .confetti {
+        animation: confetti 5s ease-in-out infinite;
+      }
+    }
+
+    /* 自定义动画 */
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-red-50 to-white min-h-screen font-sans overflow-x-hidden">
+  <!-- 顶部装饰 -->
+  <div class="relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-24 bg-primary/10 -skew-y-3 transform origin-top-left"></div>
+    <div class="absolute top-0 right-0 w-1/2 h-40 bg-secondary/10 -skew-y-6 transform origin-top-right"></div>
+    
+    <!-- 双11标识 -->
+    <div class="container mx-auto px-4 pt-8 relative z-10">
+      <div class="flex justify-center items-center mb-4">
+        <span class="text-[clamp(2rem,5vw,3.5rem)] font-black text-primary tracking-wider">双11</span>
+        <span class="mx-2 text-[clamp(1.2rem,3vw,2rem)] font-bold text-dark">幸运抽奖</span>
+      </div>
+      <p class="text-center text-gray-600 text-sm md:text-base mb-6">点击抽奖，赢取专属惊喜大奖！</p>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 py-8 relative">
+    <!-- 装饰元素 -->
+    <div class="absolute -top-20 -left-20 w-40 h-40 bg-secondary/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-30 -right-30 w-60 h-60 bg-primary/10 rounded-full blur-3xl"></div>
+    
+    <!-- 抽奖容器 -->
+    <div class="max-w-md mx-auto relative">
+      <!-- 抽奖转盘/按钮区域 -->
+      <div id="lottery-container" class="relative bg-white rounded-3xl shadow-xl p-8 mb-8 transform transition-all duration-500 hover:shadow-2xl">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-secondary to-accent rounded-t-3xl"></div>
+        
+        <!-- 装饰图案 -->
+        <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-lg animate-pulse-slow">
+          <i class="fa fa-gift text-white text-xl"></i>
+        </div>
+        
+        <!-- 奖品预览 -->
+        <div class="text-center mb-8 pt-4">
+          <div class="inline-block p-4 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-2xl mb-4">
+            <p class="text-dark font-bold text-lg">特等奖</p>
+            <p class="text-gray-500 text-sm">神秘惊喜大奖</p>
+          </div>
+          
+          <!-- 奖品图标 -->
+          <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-pink-100 to-red-100 rounded-full flex items-center justify-center animate-float" style="animation-duration: 3s;">
+            <i class="fa fa-heart text-primary text-5xl transform transition-transform hover:scale-110" style="animation: shake 3s infinite;"></i>
+          </div>
+        </div>
+        
+        <!-- 抽奖按钮 -->
+        <button id="lottery-btn" class="w-full py-4 bg-gradient-to-r from-primary to-accent rounded-full text-white font-bold text-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/30">
+          <i class="fa fa-hand-pointer-o mr-2"></i>立即抽奖
+        </button>
+      </div>
+      
+      <!-- 中奖结果弹窗 (默认隐藏) -->
+      <div id="result-modal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-500">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 transform scale-95 transition-transform duration-500">
+          <!-- 弹窗头部 -->
+          <div class="text-center mb-6 relative">
+            <div class="absolute -top-12 left-1/2 transform -translate-x-1/2 w-24 h-24 bg-secondary rounded-full flex items-center justify-center shadow-xl animate-spin-slow">
+              <i class="fa fa-trophy text-white text-4xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-primary mt-12">恭喜中奖！</h2>
+            <p class="text-gray-500 mt-2">您获得了双11特等奖</p>
+          </div>
+          
+          <!-- 中奖信息 -->
+          <div class="bg-gradient-to-r from-primary/10 to-pink-100 rounded-2xl p-6 mb-6 text-center">
+            <p class="text-dark font-bold text-xl leading-relaxed">
+              奖励赖明文亲亲一个！
+            </p>
+          </div>
+          
+          <!-- 庆祝动画 -->
+          <div class="flex justify-center mb-6">
+            <div class="w-16 h-16 bg-pink-200 rounded-full flex items-center justify-center animate-pulse-slow">
+              <i class="fa fa-heart text-primary text-3xl"></i>
+            </div>
+          </div>
+          
+          <!-- 关闭按钮 -->
+          <button id="close-modal" class="w-full py-3 bg-primary text-white rounded-full font-bold transition-all duration-300 hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/30">
+            <i class="fa fa-check mr-2"></i>确认领取
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部信息 -->
+  <footer class="container mx-auto px-4 py-6 text-center text-gray-500 text-sm">
+    <p>© 2025 双11抽奖活动 | 本活动最终解释权归主办方所有</p>
+  </footer>
+
+  <!-- 纸屑效果容器 -->
+  <div id="confetti-container" class="fixed inset-0 pointer-events-none z-40"></div>
+
+  <script>
+    // 获取DOM元素
+    const lotteryBtn = document.getElementById('lottery-btn');
+    const resultModal = document.getElementById('result-modal');
+    const closeModal = document.getElementById('close-modal');
+    const lotteryContainer = document.getElementById('lottery-container');
+    const confettiContainer = document.getElementById('confetti-container');
+    
+    // 抽奖按钮点击事件
+    lotteryBtn.addEventListener('click', function() {
+      // 按钮禁用防止重复点击
+      lotteryBtn.disabled = true;
+      lotteryBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>抽奖中...';
+      
+      // 抽奖动画效果
+      lotteryContainer.classList.add('animate-spin-slow');
+      
+      // 模拟抽奖过程（1.5秒后显示结果）
+      setTimeout(() => {
+        // 停止动画
+        lotteryContainer.classList.remove('animate-spin-slow');
+        
+        // 生成纸屑效果
+        createConfetti();
+        
+        // 显示中奖结果弹窗
+        resultModal.classList.remove('opacity-0', 'pointer-events-none');
+        resultModal.querySelector('div').classList.remove('scale-95');
+        resultModal.querySelector('div').classList.add('scale-100');
+        
+        // 恢复按钮状态
+        lotteryBtn.disabled = false;
+        lotteryBtn.innerHTML = '<i class="fa fa-hand-pointer-o mr-2"></i>立即抽奖';
+      }, 1500);
+    });
+    
+    // 关闭弹窗按钮点击事件
+    closeModal.addEventListener('click', function() {
+      resultModal.classList.add('opacity-0', 'pointer-events-none');
+      resultModal.querySelector('div').classList.remove('scale-100');
+      resultModal.querySelector('div').classList.add('scale-95');
+    });
+    
+    // 点击弹窗背景关闭弹窗
+    resultModal.addEventListener('click', function(e) {
+      if (e.target === resultModal) {
+        closeModal.click();
+      }
+    });
+    
+    // 创建纸屑效果
+    function createConfetti() {
+      // 清除之前的纸屑
+      confettiContainer.innerHTML = '';
+      
+      // 生成50个纸屑
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        
+        // 随机样式
+        const colors = ['#E63946', '#FFB703', '#FB8500', '#1D3557', '#8ECAE6', '#219EBC', '#023047', '#FFB3C1'];
+        const size = Math.random() * 10 + 5;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const left = Math.random() * 100;
+        const animationDuration = Math.random() * 3 + 2;
+        const delay = Math.random() * 2;
+        
+        // 设置样式
+        confetti.style.position = 'absolute';
+        confetti.style.width = `${size}px`;
+        confetti.style.height = `${size}px`;
+        confetti.style.backgroundColor = color;
+        confetti.style.left = `${left}%`;
+        confetti.style.top = '-20px';
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+        confetti.style.animation = `confetti ${animationDuration}s ease-in-out ${delay}s forwards`;
+        confetti.style.opacity = Math.random() * 0.5 + 0.5;
+        
+        // 添加到容器
+        confettiContainer.appendChild(confetti);
+      }
+      
+      // 3秒后清除纸屑
+      setTimeout(() => {
+        confettiContainer.innerHTML = '';
+      }, 5000);
+    }
+    
+    // 页面加载完成后的动画效果
+    window.addEventListener('load', function() {
+      // 页面元素渐入效果
+      document.querySelectorAll('main > div').forEach((el, index) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        }, 100 * index);
+      });
+    });
+  </script>
+</body>
+</html>
